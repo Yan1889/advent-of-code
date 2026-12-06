@@ -32,7 +32,7 @@ pub fn part2() {
         .product::<usize>();
 
     println!(
-        "solution for day 1, part 1: {result} (found in {:?})",
+        "solution for day 1, part 2: {result} (found in {:?})",
         start_time.elapsed()
     );
 }
