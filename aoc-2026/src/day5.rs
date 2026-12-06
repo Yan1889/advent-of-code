@@ -14,6 +14,7 @@ pub fn part1() {
     );
 }
 
+#[allow(dead_code)]
 pub fn part2() {
     let start_time = Instant::now();
 
