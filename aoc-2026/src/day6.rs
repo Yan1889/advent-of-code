@@ -10,7 +10,6 @@ pub fn part1() {
 
     let adj = get_adj();
     let result = get_center(&adj);
-
     println!(
         "solution for day 6, part 1: {result} (found in {:?})",
         start_time.elapsed()
@@ -23,9 +22,31 @@ pub fn part2() {
 
     let adj = get_adj();
     let coords = get_coordinates(&adj);
+
+    // let placements = [(1, (11, 20)), (2, (10, 22)), (3, (12, 20))];
+    let placements = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
+
+    let mut mat = vec![];
+    for (i, (x_new, y_new)) in placements {
+        let (x, y) = coords[&i];
+        mat.push(vec![x as f64, y as f64, 1.0, 0.0, 0.0, 0.0, x_new as f64]);
+        mat.push(vec![0.0, 0.0, 0.0, x as f64, y as f64, 1.0, y_new as f64]);
+    }
+    let [a, b, c, d, e, f] = solve_linear_equations(mat).try_into().unwrap();
+
+    let (x, y) = coords[&2026];
+    let x_new = a * x as f64 + b * y as f64 + c;
+    let y_new = d * x as f64 + e * y as f64 + f;
+    let result = format!("{},{}", x_new.round(), y_new.round());
+    println!(
+        "solution for day 6, part 2: {result} (found in {:?})",
+        start_time.elapsed()
+    );
 }
 
 fn get_coordinates(adj: &HashMap<usize, Vec<usize>>) -> HashMap<usize, (usize, usize)> {
+    let n = adj.len().isqrt();
+
     // assign "random" coordinates for the nodes (lights)
     let mut coordinates = HashMap::<usize, (usize, usize)>::new();
 
@@ -39,7 +60,7 @@ fn get_coordinates(adj: &HashMap<usize, Vec<usize>>) -> HashMap<usize, (usize, u
     let mut depth = 0_usize;
     while front_curr.len() > 1 {
         depth += 1;
-        let additional = depth.saturating_sub(front_curr.len());
+        let additional = depth.saturating_sub(n - 1);
 
         // insert the current front
         for i in 0..front_curr.len() {
@@ -81,14 +102,6 @@ fn get_coordinates(adj: &HashMap<usize, Vec<usize>>) -> HashMap<usize, (usize, u
         front_curr[0],
         (adj.len().isqrt() - 1, adj.len().isqrt() - 1),
     );
-
-    for i in 0..3 {
-        for j in 0..3 {
-            let x = &coordinates.iter().find(|&(_k, v)| *v == (i, j)).unwrap().0;
-            print!("{x}");
-        }
-        println!();
-    }
     coordinates
 }
 
@@ -128,4 +141,35 @@ fn get_adj() -> HashMap<usize, Vec<usize>> {
         }
     }
     adj
+}
+
+fn solve_linear_equations(mut mat: Vec<Vec<f64>>) -> Vec<f64> {
+    let n = mat.len();
+    for row in &mat {
+        assert_eq!(n + 1, row.len());
+    }
+    for i in 0..n {
+        // solve equation i
+        // first set mat[i][i] to 1 by dividing row by mat[i][i]
+        if mat[i][i].abs() < 1e-5 {
+            // find a row that r where mat[r][i] != 0
+            let i_new = (i..n).find(|&r| mat[r][i].abs() > 1e-5).unwrap();
+            (mat[i], mat[i_new]) = (mat[i_new].clone(), mat[i].clone());
+        }
+        let factor = mat[i][i];
+        for j in i..n + 1 {
+            mat[i][j] /= factor;
+        }
+        // then subtract equation i from all the others rs by mat[r][i]
+        for r in 0..n {
+            if r == i {
+                continue;
+            }
+            let factor = mat[r][i];
+            for j in i..n + 1 {
+                mat[r][j] -= factor * mat[i][j];
+            }
+        }
+    }
+    mat.into_iter().map(|r| *r.last().unwrap()).collect()
 }
