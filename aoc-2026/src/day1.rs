@@ -2,7 +2,6 @@ use std::{collections::HashMap, fs::read_to_string, time::Instant};
 
 use itertools::Itertools;
 
-#[allow(dead_code)]
 pub fn part1() {
     let start_time = Instant::now();
 
@@ -19,7 +18,6 @@ pub fn part1() {
     );
 }
 
-#[allow(dead_code)]
 pub fn part2() {
     let start_time = Instant::now();
 
